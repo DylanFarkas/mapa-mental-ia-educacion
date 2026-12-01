@@ -5,6 +5,9 @@ const viewport = $("#viewport"), world = $("#world"), svg = $("#edges");
 const panel = $("#panel"), pBody = $("#pBody"), pop = $("#pop");
 const SVGNS = "http://www.w3.org/2000/svg";
 const STATIC = /static/.test(location.search);   // ?static desactiva animaciones (capturas)
+const MQ = matchMedia("(max-width: 760px)");      // celular: mapa vertical con scroll nativo
+let MOBILE = MQ.matches;
+const M_TOP = 72;                                  // desplazamiento del mapa bajo la barra superior (celular)
 
 /* ================= Model ================= */
 const N = {};                 // id -> record
@@ -33,7 +36,12 @@ QUESTIONS.forEach(q => {
     <div class="q-toggle"><span>+</span></div>`);
   qe.style.setProperty("--c", q.color);
   rec(q.id,"q",qe,{data:q, side: q.side==="right"?1:-1});
-  qe.addEventListener("click", () => { if(moved) return;
+  qe.addEventListener("click", e => { if(moved) return;
+    if(MOBILE){                                     // 1er toque despliega; 2º abre el resumen; "+" pliega
+      const open = expanded.has(q.id);
+      if(e.target.closest(".q-toggle") || !open) toggle(q.id, !open); else select(q.id);
+      return;
+    }
     if(expanded.has(q.id) && selected===q.id){ toggle(q.id,false); }
     else { toggle(q.id,true); select(q.id); }
   });
@@ -65,7 +73,24 @@ THEMES.forEach(t => { for(let i=0;i<t.chain.length-1;i++){ const p=path("e-theme
 const ROOT_GAP = 120, CHILD_GAP = 70, V_GAP = 14, BLOCK_GAP = 44;
 function measure(){ Object.values(N).forEach(n => { n.w = n.el.offsetWidth; n.h = n.el.offsetHeight; }); }
 
+function layoutMobile(){
+  const R = N.root; R.tx=0; R.ty=R.h/2;
+  let y = R.h + 26;
+  QUESTIONS.forEach(q => {
+    const Q = N[q.id], open = expanded.has(q.id);
+    Q.tx = 0; Q.ty = y + Q.h/2; y += Q.h;
+    if(open) y += 12;
+    q.children.forEach(c => { const k = N[c.id];
+      if(open){ k.tx = (Q.w - k.w)/2; k.ty = y + k.h/2; y += k.h + 10; k.to = 1; k.ts = 1; }
+      else { k.tx = Q.tx; k.ty = Q.ty; k.to = 0; k.ts = .6; }
+    });
+    Q.el.classList.toggle("open", open);
+    y += open ? 22 : 16;
+  });
+  world.style.height = (y + M_TOP + 60) + "px";
+}
 function layout(){
+  if(MOBILE) return layoutMobile();
   const R = N.root; R.tx=0; R.ty=0;
   [1,-1].forEach(side => {
     let qs = QUESTIONS.filter(q => (q.side==="right"?1:-1)===side);
@@ -121,7 +146,17 @@ function paint(){
   drawEdges();
 }
 function curveH(x1,y1,x2,y2){ const dx=(x2-x1)*.5; return `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`; }
+function drawEdgesMobile(){
+  const L = n => n.x - n.w/2;
+  const elbow = (x,y0,y1,xe) => `M${x},${y0} V${y1-6} Q${x},${y1} ${x+6},${y1} H${xe}`;
+  E_ROOT.forEach(({q,p},i) => { const Q=N[q.id], prev = i ? N[QUESTIONS[i-1].id] : N.root;
+    p.setAttribute("d", elbow(L(Q)-7, prev.y, Q.y, L(Q))); });
+  E_CHILD.forEach(({q,c,p}) => { const Q=N[q.id], C=N[c.id];
+    p.setAttribute("d", elbow(L(Q)+11, Q.y+Q.h/2, C.y, L(C))); p.style.opacity = C.o; });
+  E_THEME.forEach(({p}) => p.setAttribute("d",""));
+}
 function drawEdges(){
+  if(MOBILE) return drawEdgesMobile();
   const R = N.root;
   E_ROOT.forEach(({q,p}) => { const Q=N[q.id], s=Q.side; p.setAttribute("d", curveH(R.x+s*R.w/2*.82, R.y, Q.x - s*Q.w/2, Q.y)); });
   E_CHILD.forEach(({q,c,p}) => { const Q=N[q.id], C=N[c.id], s=Q.side;
@@ -152,6 +187,7 @@ function sideOf(n){ return n.type==="c" ? N[n.parent].side : n.side; }
 /* ================= Camera ================= */
 const cam = {x:0,y:0,s:1}; let camAnim = 0;
 function applyCam(){ world.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`; }
+function mobileCam(){ camAnim++; cam.x = innerWidth/2; cam.y = M_TOP; cam.s = 1; applyCam(); }
 function camTo(x,y,s,dur=620){
   if(STATIC){ camAnim++; cam.x=x; cam.y=y; cam.s=s; applyCam(); return; }
   const f={...cam}, t0=performance.now(), id=++camAnim;
@@ -166,6 +202,12 @@ function viewArea(){
   return {l:16, t: mobile?64:70, w: W - panelW - 32, h: H - (mobile?64:70) - (mobile?60:64) - panelH};
 }
 function fitTo(ids, maxS=1.15, pad=40, dur){
+  if(MOBILE){                                       // en celular: desplazar hasta el primer nodo
+    let top = Infinity;
+    ids.forEach(id => { const n=N[id]; if(n.type==="c" && n.to<0.5) return; top = Math.min(top, n.ty-n.h/2); });
+    viewport.scrollTo({top: Math.max(0, top), behavior: STATIC ? "auto" : "smooth"});
+    return;
+  }
   let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
   ids.forEach(id => { const n=N[id]; if(n.type==="c" && n.to<0.5) return;
     x1=Math.min(x1,n.tx-n.w/2); x2=Math.max(x2,n.tx+n.w/2); y1=Math.min(y1,n.ty-n.h/2); y2=Math.max(y2,n.ty+n.h/2); });
@@ -179,6 +221,7 @@ function fitQ(qid){ const q=N[qid].data; fitTo([qid, ...q.children.map(c=>c.id)]
 /* pan / zoom */
 let drag=null, moved=false; const pointers=new Map(); let pinch=null;
 viewport.addEventListener("pointerdown", e => {
+  if(MOBILE) return;                                // en celular se usa el scroll nativo
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===2){ const [a,b]=[...pointers.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y), s:cam.s, cx:(a.x+b.x)/2, cy:(a.y+b.y)/2, x:cam.x, y:cam.y}; drag=null; return; }
   drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y}; moved=false;
@@ -197,6 +240,7 @@ const endPtr = e => { pointers.delete(e.pointerId); if(pointers.size<2) pinch=nu
 addEventListener("pointerup", endPtr); addEventListener("pointercancel", endPtr);
 function zoomAt(px,py,f){ camAnim++; const s=Math.max(.2,Math.min(2.4,cam.s*f)); cam.x=px-(px-cam.x)*(s/cam.s); cam.y=py-(py-cam.y)*(s/cam.s); cam.s=s; applyCam(); }
 viewport.addEventListener("wheel", e => {
+  if(MOBILE) return;
   e.preventDefault();
   const mouseWheel = e.deltaMode===1 || (e.deltaX===0 && Math.abs(e.deltaY)>=60 && Number.isInteger(e.deltaY));
   if(e.ctrlKey || mouseWheel){ zoomAt(e.clientX,e.clientY, Math.exp(-e.deltaY*(e.ctrlKey?0.012:0.0018))); }
@@ -205,12 +249,15 @@ viewport.addEventListener("wheel", e => {
 $("#zIn").onclick = () => zoomAt(innerWidth/2, innerHeight/2, 1.25);
 $("#zOut").onclick = () => zoomAt(innerWidth/2, innerHeight/2, 0.8);
 $("#zFit").onclick = () => fitAll();
+viewport.addEventListener("click", e => {          // celular: tocar el fondo cierra el panel
+  if(MOBILE && !e.target.closest(".node") && panel.classList.contains("open")){ closePanel(); if(activeTheme) setTheme(null); }
+});
 
 /* ================= Actions ================= */
 function toggle(qid, open){
   open ? expanded.add(qid) : expanded.delete(qid);
   hideHint(); layout(); animateNodes();
-  if(open) fitQ(qid); else fitAll();
+  if(open) fitQ(qid); else if(!MOBILE) fitAll();
 }
 function expandAll(){ QUESTIONS.forEach(q=>expanded.add(q.id)); layout(); animateNodes(); fitAll(); hideHint(); }
 function collapseAll(){ expanded.clear(); setTheme(null); layout(); animateNodes(); closePanel(); setTimeout(()=>fitAll(),10); }
@@ -232,7 +279,7 @@ function select(id, opts={}){
   else openChild(n.data, n.q);
   if(opts.focus!==false){
     requestAnimationFrame(() => {
-      if(n.type==="c") fitTo([n.parent, ...n.q.children.map(c=>c.id)], 1.15, 40);
+      if(n.type==="c") fitTo(MOBILE ? [id] : [n.parent, ...n.q.children.map(c=>c.id)], 1.15, 40);
       else if(n.type==="q") fitQ(id);
       else fitAll();
     });
@@ -430,10 +477,9 @@ addEventListener("keydown", e => {
 
 /* ================= Theme toggle ================= */
 const rootH = document.documentElement;
-try { const saved = localStorage.getItem("mm-theme"); if(saved) rootH.dataset.theme = saved; } catch(_){}
+if(!rootH.dataset.theme) rootH.dataset.theme = "dark";   // por defecto: modo oscuro
 $("#bTheme").onclick = () => {
-  const dark = rootH.dataset.theme ? rootH.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  rootH.dataset.theme = dark ? "light" : "dark";
+  rootH.dataset.theme = rootH.dataset.theme==="dark" ? "light" : "dark";
   try { localStorage.setItem("mm-theme", rootH.dataset.theme); } catch(_){}
 };
 
@@ -448,7 +494,8 @@ function init(){
   // entrada: preguntas salen desde el centro
   QUESTIONS.forEach(q => { const Q=N[q.id]; Q.x=0; Q.y=0; Q.s=.5; });
   paint();
-  const A = viewArea(); cam.s=.9; cam.x=A.l+A.w/2; cam.y=A.t+A.h/2; applyCam();
+  if(MOBILE){ mobileCam(); $("#hint").textContent = "Toca una pregunta para ver sus ideas"; }
+  else { const A = viewArea(); cam.s=.9; cam.x=A.l+A.w/2; cam.y=A.t+A.h/2; applyCam(); }
   animateNodes(900); fitAll(900);
   const h = location.hash.slice(1), D = STATIC ? 0 : 950;
   if(h==="todo") setTimeout(expandAll, D);
@@ -457,5 +504,13 @@ function init(){
   else if(N[h]) setTimeout(()=>select(h), D);
 }
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(init);
-let rT; addEventListener("resize", () => { clearTimeout(rT); rT=setTimeout(()=>{ measure(); layout(); animateNodes(250); }, 120); });
+let rT, lastW = innerWidth;
+addEventListener("resize", () => { clearTimeout(rT); rT=setTimeout(()=>{
+  const was = MOBILE; MOBILE = MQ.matches;
+  if(MOBILE && was && innerWidth===lastW) return;   // en celular la barra del navegador cambia el alto: ignorar
+  lastW = innerWidth; measure(); layout();
+  if(MOBILE) mobileCam();
+  else if(was){ world.style.height = ""; viewport.scrollTop = 0; fitAll(300); }
+  animateNodes(250);
+}, 120); });
 })();
