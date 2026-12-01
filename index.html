@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA en la educación · Mapa mental v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="viewport"><div id="world"><svg id="edges"></svg></div></div>
+
+<header class="topbar">
+  <div class="brand"><b>IA en la educación</b><span>Mapa mental (versión 2) · Grupo 2 · Lecturas de clase + 5 informes Consensus</span></div>
+  <div class="tools">
+    <button class="btn primary" id="bPresent" title="Modo presentación (flechas ← →)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span class="lbl">Presentar</span></button>
+    <button class="btn" id="bExpand" title="Desplegar todas las ideas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg><span class="lbl">Expandir todo</span></button>
+    <button class="btn" id="bCollapse" title="Contraer todo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h16"/></svg><span class="lbl">Contraer</span></button>
+    <button class="btn" id="bRefs" title="Todas las referencias">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5"/></svg><span class="lbl">Referencias</span></button>
+    <button class="btn icon" id="bTheme" title="Modo claro / oscuro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+</header>
+
+<div class="hint" id="hint">Haz clic en el centro o en una pregunta para desplegar sus ideas</div>
+
+
+<div class="zoom">
+  <button class="btn icon" id="zIn" title="Acercar">+</button>
+  <button class="btn icon" id="zOut" title="Alejar">−</button>
+  <button class="btn icon" id="zFit" title="Encuadrar todo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<div class="presenter" id="presenter">
+  <button id="pPrev" title="Anterior (←)">‹</button>
+  <div class="p-step" id="pStep"></div>
+  <button id="pNext" title="Siguiente (→)">›</button>
+  <button id="pExit" title="Salir (Esc)">✕</button>
+</div>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <div class="p-head"><button class="btn icon p-close" id="pClose" title="Cerrar">✕</button></div>
+  <div class="p-scroll" id="pBody"></div>
+</aside>
+
+<div class="pop" id="pop"></div>
+
+<script src="js/data.js"></script>
+<script src="js/data-v2.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

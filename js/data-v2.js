@@ -1,0 +1,31 @@
+/* Versión 2: una explicación breve por idea, visible en la tarjeta del mapa */
+const DESC_V2 = {
+  "q1-perf": "Con IA los estudiantes entregan mejores tareas, pero sin ella rinden peor: +48 % en la práctica y −17 % en el examen.",
+  "q1-dev": "Ayuda a pensar cuando se usa para pedir explicaciones, cuestionar respuestas y dialogar, no para recibir la solución hecha.",
+  "q1-dep": "Crea dependencia cuando el estudiante le delega el razonamiento central, y muchas veces no nota que aprende menos.",
+  "q1-selfreg": "Quienes planifican y controlan su propio aprendizaje la aprovechan mejor; quienes buscan atajos dependen más de ella.",
+  "q1-readings": "Royce & Bennett y González Cano coinciden: la IA puede fortalecer el análisis, pero aceptarla sin cuestionar debilita la reflexión.",
+  "q2-risk": "Usarla sin límites mejora las entregas, pero empeora lo que el estudiante logra hacer solo después.",
+  "q2-design": "La misma IA da resultados distintos: como tutor que guía protege el aprendizaje; como redactor que hace la tarea, no.",
+  "q2-creat": "Beneficia más la resolución de problemas que la creatividad, y puede reducir la variedad de ideas del grupo.",
+  "q2-noban": "Prohibirla tampoco sirve: apoya a estudiantes con discapacidad y exige formar a los docentes en datos, sesgos y ética.",
+  "q2-practice": "Integrarla bien es pedir que el estudiante justifique, contraste fuentes y muestre su proceso, no solo el resultado.",
+  "q2-readings": "Lorenzo y colegas proponen no prohibirla sino usarla con responsabilidad: verificar, contrastar fuentes y detectar sesgos.",
+  "q3-converge": "Con IA cada trabajo mejora, pero el conjunto de ideas del grupo se vuelve un poco más parecido entre sí.",
+  "q3-bias": "La IA tiende a estilos y valores occidentales, y un asistente sesgado puede mover las opiniones de quien lo usa.",
+  "q3-use": "Usarla para todo se asocia con menos originalidad; usarla solo en momentos puntuales conserva mejor la voz propia.",
+  "q3-protect": "El pensamiento crítico se protege con debate, diálogo socrático y revisión en grupo, cuando la persona dirige la interacción.",
+  "q3-readings": "Ninguna lectura de clase respondía esta pregunta; la respuesta viene de los 100 artículos del informe Consensus.",
+  "q4-redesign": "Los profesores cambian las tareas: evalúan el proceso, piden defensas orales y entregas por etapas.",
+  "q4-grading": "La IA califica bien preguntas cerradas, pero en ensayos complejos coincide menos con los docentes y pone notas más altas.",
+  "q4-feedback": "Da comentarios inmediatos y ayuda a detectar estudiantes en riesgo, pero funciona mejor complementando al profesor.",
+  "q4-detect": "Los detectores de IA fallan con pequeños cambios y pueden acusar injustamente; es mejor repensar qué prueba el aprendizaje.",
+  "q4-aias": "Una escala que define, tarea por tarea, cuánto uso de IA se permite según lo que se quiere evaluar.",
+  "q5-harm": "Perjudica cuando se usa sin límites antes de intentar: baja la persistencia, la retención y lo que se logra hacer sin ella.",
+  "q5-benefit": "Beneficia en tareas que la IA domina y cuando actúa como tutor que explica, no como quien hace el trabajo.",
+  "q5-timing": "Funciona mejor intentar resolver primero solo, aunque se falle, y recibir la ayuda de la IA después.",
+  "q5-scaffold": "Las herramientas que dan pistas en lugar de la solución completa mantienen al estudiante pensando y aprendiendo.",
+  "q5-literacy": "Entender cómo funciona la IA ayuda a no aceptar sus respuestas sin verificarlas; saber poco lleva a confiar de más.",
+  "q5-guide": "Depende de cuatro factores: si el objetivo es aprender o producir, el momento, el tipo de ayuda y el nivel del estudiante."
+};
+QUESTIONS.forEach(q => q.children.forEach(c => { if (DESC_V2[c.id]) c.desc = DESC_V2[c.id]; }));
