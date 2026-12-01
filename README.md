@@ -15,6 +15,7 @@ Mapa mental del **Grupo 2** sobre el uso de la inteligencia artificial en la edu
 
 ```
 index.html        Página del mapa
+favicon.svg       Ícono de la pestaña (mini mapa con los colores de P1–P5)
 css/styles.css    Estilos
 js/app.js         Lógica del mapa (layout, cámara, panel, presentación)
 js/data.js        Contenido: preguntas, ideas, temas y referencias
