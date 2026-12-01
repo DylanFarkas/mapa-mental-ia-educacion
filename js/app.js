@@ -78,18 +78,20 @@ function layoutMobile(){
   let y = R.h + 26;
   QUESTIONS.forEach(q => {
     const Q = N[q.id], open = expanded.has(q.id);
+    Q.el.classList.toggle("open", open);
+    Q.h = Q.el.offsetHeight;                        // abierta crece ("Toca otra vez…"): medir de nuevo
     Q.tx = 0; Q.ty = y + Q.h/2; y += Q.h;
     if(open) y += 12;
     q.children.forEach(c => { const k = N[c.id];
       if(open){ k.tx = (Q.w - k.w)/2; k.ty = y + k.h/2; y += k.h + 10; k.to = 1; k.ts = 1; }
       else { k.tx = Q.tx; k.ty = Q.ty; k.to = 0; k.ts = .6; }
     });
-    Q.el.classList.toggle("open", open);
     y += open ? 22 : 16;
   });
   world.style.height = (y + M_TOP + 60) + "px";
 }
 function layout(){
+  document.body.classList.toggle("has-open", expanded.size > 0);   // celular: botón + / − según el estado
   if(MOBILE) return layoutMobile();
   const R = N.root; R.tx=0; R.ty=0;
   [1,-1].forEach(side => {

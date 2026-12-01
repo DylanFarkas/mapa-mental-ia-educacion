@@ -237,7 +237,7 @@ ul.gaps li::before{content:"?";position:absolute;left:0;top:1px;width:14px;heigh
   .brand b{font-size:15px;white-space:nowrap}
   .tools{flex-wrap:nowrap;gap:5px}
   .btn{height:36px;box-shadow:none}
-  #bExpand{display:none}
+  body.has-open #bExpand, body:not(.has-open) #bCollapse{display:none}
   .q .q-toggle{flex-basis:44px;font-size:20px}
   .q.open .q-body::after{content:"Toca otra vez para ver el resumen \203A";display:block;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--muted)}
   .panel{height:80vh;height:80dvh}
